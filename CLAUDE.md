@@ -21,7 +21,7 @@ CI: GitHub Actions, `.github/workflows/ci.yml` (T-305; replaced Drone). Runs on 
 - Job `deploy` (master pushes only, `needs: test`, no `environment:` because that changes the OIDC subject): assumes the role in repo variable `AWS_DEPLOY_ROLE_ARN` via GitHub OIDC (cv-infra T-063; trusts exactly `repo:erfeamor/cv-admin-react:ref:refs/heads/master`; it may only write/delete under `admin/`, list that prefix, and invalidate the distribution, so it cannot read objects). Two `aws s3 sync` passes into `s3://cv-project-frontend-dev/admin/`: hashed assets with `public, max-age=31536000, immutable` and no `--delete`, then everything else (`index.html`) with `no-cache` and `--delete`. Then `create-invalidation` of `/admin/*` and a smoke test that retries (10 s apart, ~3 min deadline, since invalidations lag) until `https://erfeamor.com/admin/` serves an `index.html` whose assets exist in the build.
 - Workflow structure is guarded by `python3 -m unittest discover -s scripts/tests -v` (PyYAML; also a CI step). Change the workflow and the tests together.
 
-The old Drone deploy key (IAM user `cv-project-drone-deploy`) is unused now; it is removed with the CI host by T-064.
+The old Drone deploy key (IAM user `cv-project-drone-deploy`) was removed with the CI host (T-064); nothing stores a static AWS key for this repo.
 
 Storybook (`.storybook/`, framework `@storybook/react-vite`, addons docs + a11y): co-located `*.stories.tsx` per presentation component. Controlled components get a stateful harness in the story file (`PersonForm.stories.tsx` pattern); interaction tests are play functions using `storybook/test`. Jest remains the only CI test runner — stories are compile-checked by `build-storybook`, and play functions run in the Storybook UI.
 
